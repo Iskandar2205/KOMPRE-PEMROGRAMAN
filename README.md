@@ -100,6 +100,44 @@ Pemisahan tersebut bertujuan agar kode program lebih terstruktur, mudah dikemban
 
 KantinKu menggunakan database MySQL dengan tabel utama:
 
+database.default.DBDriver = MySQLi
+database.default.port = 3306
+```
+
+Sesuaikan username dan password database dengan konfigurasi MySQL pada perangkat masing-masing.
+
+### Langkah 4 — Buat Database
+
+Buat database dengan nama:
+
+```sql
+CREATE DATABASE kantinku_db;
+```
+
+### Langkah 5 — Jalankan Migration
+
+```bash
+php spark migrate
+```
+
+### Langkah 6 — Jalankan Seeder
+
+```bash
+php spark db:seed CategorySeeder
+```
+
+Kemudian:
+
+```bash
+php spark db:seed MenuSeeder
+```
+
+### Langkah 7 — Jalankan Aplikasi
+
+```bash
+php spark serve --port 8080
+```
+
 ### Tabel Categories
 Menyimpan informasi kategori menu.
 
@@ -176,44 +214,6 @@ database.default.hostname = localhost
 database.default.database = kantinku_db
 database.default.username = root
 database.default.password =
-database.default.DBDriver = MySQLi
-database.default.port = 3306
-```
-
-Sesuaikan username dan password database dengan konfigurasi MySQL pada perangkat masing-masing.
-
-### Langkah 4 — Buat Database
-
-Buat database dengan nama:
-
-```sql
-CREATE DATABASE kantinku_db;
-```
-
-### Langkah 5 — Jalankan Migration
-
-```bash
-php spark migrate
-```
-
-### Langkah 6 — Jalankan Seeder
-
-```bash
-php spark db:seed CategorySeeder
-```
-
-Kemudian:
-
-```bash
-php spark db:seed MenuSeeder
-```
-
-### Langkah 7 — Jalankan Aplikasi
-
-```bash
-php spark serve --port 8080
-```
-
 Aplikasi dapat diakses melalui:
 
 - Halaman beranda: `http://localhost:8080/`
@@ -257,3 +257,100 @@ git push
 KantinKu dikembangkan sebagai proyek pembelajaran pengembangan sistem informasi berbasis website dengan menerapkan CodeIgniter 4, konsep OOP, database MySQL, RESTful API, Bootstrap 5, dan pengelolaan repository menggunakan GitHub.
 
 Melalui aplikasi ini, diharapkan proses pengelolaan informasi menu kantin dapat dilakukan dengan lebih terstruktur dan mudah diakses.
+
+
+---
+
+## 13. Dockerization
+
+KantinKu telah dikonfigurasi menggunakan Docker untuk menyediakan lingkungan pengembangan aplikasi yang terisolasi dan konsisten.
+
+### Teknologi Docker
+
+- Docker Desktop
+- Docker Compose
+- PHP 8.4 dengan Apache
+- MySQL 8.0
+- CodeIgniter 4
+
+### Arsitektur Container
+
+| Container | Teknologi | Port |
+|---|---|---|
+| kantinku-app | PHP 8.4 + Apache | 8080 |
+| kantinku-db | MySQL 8.0 | 3307 |
+
+### Menjalankan Aplikasi dengan Docker
+
+1. Pastikan Docker Desktop sudah berjalan.
+2. Buka terminal pada direktori proyek KantinKu.
+3. Jalankan perintah:
+
+```bash
+docker compose up -d --build
+```
+
+4. Periksa status container:
+
+```bash
+docker compose ps
+```
+
+5. Jalankan database migration:
+
+```bash
+docker compose exec app php spark migrate
+```
+
+6. Masukkan data kategori:
+
+```bash
+docker compose exec app php spark db:seed CategorySeeder
+```
+
+7. Masukkan data menu:
+
+```bash
+docker compose exec app php spark db:seed MenuSeeder
+```
+
+Catatan: Seeder dijalankan satu kali pada database baru. Jangan mengulangnya jika data awal sudah dimasukkan.
+
+### Mengakses Aplikasi
+
+- Beranda: http://localhost:8080
+- Daftar Menu: http://localhost:8080/menu
+- Dashboard Admin: http://localhost:8080/admin
+- RESTful API: http://localhost:8080/api/menus
+
+### Pengelolaan Container
+
+Melihat container:
+
+```bash
+docker compose ps
+```
+
+Melihat log:
+
+```bash
+docker compose logs
+```
+
+Menghentikan container:
+
+```bash
+docker compose down
+```
+
+Menjalankan kembali container:
+
+```bash
+docker compose up -d
+```
+
+Catatan: Perintah docker compose down tidak menghapus volume database. Hindari penggunaan docker compose down -v apabila data database masih ingin dipertahankan.
+
+### Penyimpanan Database
+
+KantinKu menggunakan Docker Named Volume bernama `kantinku_mysql_data` untuk mempertahankan data MySQL meskipun container dihentikan atau dibuat ulang.

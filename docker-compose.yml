@@ -1,0 +1,59 @@
+services:
+  # Container aplikasi KantinKu
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: kantinku-app
+
+    ports:
+      - "8080:80"
+
+    environment:
+      - CI_ENVIRONMENT=development
+      - app.baseURL=http://localhost:8080/
+      - database.default.hostname=db
+      - database.default.database=${MYSQL_DATABASE:-kantinku_db}
+      - database.default.username=${MYSQL_USER:-kantinku_user}
+      - database.default.password=${MYSQL_PASSWORD:-kantinku_password}
+      - database.default.DBDriver=MySQLi
+      - database.default.port=3306
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+  # Container database MySQL
+  db:
+    image: mysql:8.0
+
+    container_name: kantinku-db
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-kantinku_root_dev}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-kantinku_db}
+      MYSQL_USER: ${MYSQL_USER:-kantinku_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-kantinku_password}
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - kantinku_mysql_data:/var/lib/mysql
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping -h 127.0.0.1 -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    restart: unless-stopped
+
+volumes:
+  kantinku_mysql_data:
