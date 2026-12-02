@@ -1,8 +1,13 @@
-
-
 <?= $this->extend('layouts/admin') ?>
 
 <?= $this->section('content') ?>
+
+<?php
+/**
+ * @var array $menu
+ * @var array $categories
+ */
+?>
 
 <!-- PAGE HEADER -->
 <div class="mb-4">

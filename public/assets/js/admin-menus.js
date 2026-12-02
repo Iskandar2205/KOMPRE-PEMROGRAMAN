@@ -190,8 +190,6 @@ function renderMenus() {
 
         actions.className = 'd-flex flex-wrap gap-2';
 
-
-        
         // TOMBOL EDIT
         const editButton =
             document.createElement('a');
